@@ -3,19 +3,20 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Neurobox</title>
-<meta name="claude:search" content="Neurobox é um app de treino para celular que junta exercício e cabeça: segurar prancha ou cadeirinha resolvendo contas, treinos de box sem peso (Tabata, EMOM, AMRAP, HYROX em casa) com contas nos intervalos e jogos de coordenação como Siga a seta, O mestre mandou e Genius do corpo. Tem trilha de 28 dias, níveis, recordes e cronômetro grande. Lembra um app de academia misturado com jogo de reação.">
+<title>Neurabox</title>
+<meta name="claude:search" content="Neurabox é um app de treino para celular que junta exercício e cabeça: segurar prancha ou cadeirinha resolvendo contas, treinos de box sem peso (Tabata, EMOM, AMRAP, Corrida Maluca em casa) com contas nos intervalos e jogos de coordenação como Siga a seta, O mestre mandou e Memória do corpo. Tem trilha de 28 dias, níveis, recordes e cronômetro grande. Lembra um app de academia misturado com jogo de reação.">
 <meta name="theme-color" content="#ff4b2b">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
+@font-face{font-family:Archivo;font-style:normal;font-weight:500 900;font-display:swap;src:url(fonts/archivo-latin.woff2) format('woff2')}
 /* VOICE: treinador animado de academia, direto e brincalhão
    IDEA: placar/cronômetro de academia — números enormes, faixas de cor chapada
    PICTURE: figura do exercício do dia + cronômetro gigante durante o desafio
    COLOUR/TYPE: vermelho-coral energia, azul forte de apoio, amarelo de destaque; Archivo 900
    LAYOUT: coluna única de celular, telas: início → desafio → resultado */
-:root{color-scheme:light dark;--bg:light-dark(#fbfaf7,#121212);--ink:light-dark(#141414,#f3f1ec);--mute:light-dark(#5d5a55,#a9a59e);--card:light-dark(#fff,#1c1c1c);--line:light-dark(#e6e2da,#2d2d2d);--red:#ff4b2b;--blue:light-dark(#1d3fbf,#5b7bff);--yel:#ffd23f}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* sem light-dark(): celulares mais antigos não conhecem e perderiam todas as cores. Mudou uma cor escura? Mude nas duas linhas. */
+:root{color-scheme:light;--bg:#fbfaf7;--ink:#141414;--mute:#5d5a55;--card:#fff;--line:#e6e2da;--red:#ff4b2b;--blue:#1d3fbf;--yel:#ffd23f}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#121212;--ink:#f3f1ec;--mute:#a9a59e;--card:#1c1c1c;--line:#2d2d2d;--blue:#5b7bff}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#121212;--ink:#f3f1ec;--mute:#a9a59e;--card:#1c1c1c;--line:#2d2d2d;--blue:#5b7bff}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Archivo,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
 .app{max-width:480px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px max(24px,env(safe-area-inset-bottom))}
@@ -80,9 +81,16 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .vtog b{display:block;font-size:16px}.vtog small{color:var(--mute);font-size:13px;line-height:1.35;display:block}
 .anote{font-size:13px;color:var(--mute);margin:8px 2px 0;line-height:1.4}
 .reset{background:none;color:var(--mute);font-size:13px;text-decoration:underline;margin-top:6px;min-height:36px}
+.foot{display:flex;justify-content:center;gap:8px;margin-top:16px}
+.foot button{background:none;color:var(--mute);font-size:14px;text-decoration:underline;padding:0 12px}
+.info{border:0;border-radius:24px;padding:22px 20px;width:calc(100% - 32px);max-width:420px;max-height:88vh;overflow:auto;background:var(--card);color:var(--ink)}
+.info::backdrop{background:rgba(0,0,0,.6)}
+.info h2{font-size:28px}
+.info p{margin:12px 0}
+.info .go{background:var(--blue);margin-top:6px}
 </style>
 <section id="home">
-  <div class="top"><h1>Neurobox</h1><span class="streak" id="streak">🔥 0 dias</span></div>
+  <div class="top"><h1>Neurabox</h1><span class="streak" id="streak">🔥 0 dias</span></div>
   <div class="hero">
     <small id="today"></small>
     <h2 id="dName">Prancha</h2>
@@ -119,11 +127,12 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   <div class="lbl">Seus recordes</div>
   <div class="hist" id="hist"></div>
   <p class="note">Regra: segure a posição do primeiro segundo até acertar a última questão. Não precisa apertar OK: quando você digita a quantidade de dígitos da resposta, o app já confere. Errou? Vem outra conta do mesmo nível — e o tempo continua correndo. 😈</p>
+  <div class="foot"><button id="verSaude">Aviso de saúde</button><button id="verPriv">Privacidade</button></div>
 </section>
 
 <!-- ===== DESAFIO ===== -->
 <style>
-#play{display:flex;flex-direction:column;gap:12px;min-height:calc(100dvh - 40px)}
+#play{display:flex;flex-direction:column;gap:12px;min-height:calc(100vh - 40px);min-height:calc(100dvh - 40px)}
 .pbar{display:flex;align-items:center;gap:10px}
 .pbar .ex{font-weight:900;font-size:18px;flex:1}
 .quit{background:var(--card);border:1px solid var(--line);padding:0 14px;font-weight:700;font-size:14px}
@@ -201,6 +210,23 @@ button:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
   <div class="choice hide" id="choice"></div>
 </section>
 <div class="cd hide" id="confirm" style="background:rgba(0,0,0,.6);font-size:16px;padding:20px"><div style="background:var(--card);color:var(--ink);border-radius:20px;padding:20px;max-width:340px;text-align:center"><h2 style="font-size:24px">Zerar a trilha?</h2><p style="color:var(--mute)">Todo o progresso dos 28 dias volta pro zero. Os recordes do treino livre continuam.</p><div style="display:grid;gap:8px"><button class="go" id="cYes" style="background:var(--red)">Zerar e recomeçar</button><button class="ghost" id="cNo">Melhor não</button></div></div></div>
+<dialog class="info" id="saude" aria-labelledby="saudeT">
+  <h2 id="saudeT" tabindex="-1" autofocus style="outline:0">Antes de suar 💪</h2>
+  <p>O Neurabox tem prancha, saltos, burpees e equilíbrio num pé só. Se você tem lesão ou problema de saúde, está grávida ou ficou muito tempo parado, fale com um profissional de saúde antes de começar.</p>
+  <p>Treine num espaço livre, com piso firme, e fique perto de uma parede nos exercícios de equilíbrio.</p>
+  <p>Sentiu dor, tontura ou falta de ar fora do normal? Pare na hora. O recorde espera.</p>
+  <p>O app não substitui a orientação de um médico ou de um profissional de educação física.</p>
+  <button class="go" id="saudeOk">Entendi, bora!</button>
+</dialog>
+<dialog class="info" id="priv" aria-labelledby="privT">
+  <h2 id="privT" tabindex="-1" autofocus style="outline:0">Seus dados ficam com você 🔒</h2>
+  <p>O Neurabox não tem cadastro, anúncios nem rastreamento. Seu progresso, seus recordes e suas preferências ficam salvos no seu aparelho, e a gente não recebe nada disso.</p>
+  <p>Se o backup do Android estiver ativado, o Google pode guardar uma cópia na sua conta, para você recuperar o progresso ao trocar de celular. Quem controla isso é você, nas configurações do aparelho.</p>
+  <p>Quer apagar tudo? Limpe os dados do app nas configurações do Android. Se houver backup, apague também a cópia na sua conta Google.</p>
+  <p>A Play Store tem as próprias regras de privacidade e pode coletar dados sobre downloads e uso da loja.</p>
+  <p>Dúvidas? Escreva para <b style="overflow-wrap:anywhere">neurabox.treino@gmail.com</b>.</p>
+  <button class="go" id="privOk">Fechar</button>
+</dialog>
 <div class="cd hide" id="cd"><div><span id="cdN">3</span><small id="cdT">Entra na posição!</small></div></div>
 
 <!-- ===== RESULTADO ===== -->
@@ -260,7 +286,7 @@ const BAL=[
  {id:'aviao',n:'Avião',t:'Tronco à frente, uma perna estendida pra trás, braços abertos. Troca na metade.',f:`<line ${S} x1="96" y1="56" x2="96" y2="86"/><line ${S} x1="96" y1="56" x2="54" y2="50"/><line ${S} x1="96" y1="56" x2="156" y2="50"/><line ${S} x1="64" y1="52" x2="66" y2="74"/><circle cx="44" cy="48" r="9" fill="currentColor"/>`}
 ];
 const ALLEX=EX.concat(BAL);
-const CDAYS=[{wk:'sinal',n:'Sinal verde',t:'Num pé só, toca só quando ficar verde. Na metade, troca de pé.',f:BAL[0].f},{wk:'seta',n:'Siga a seta',t:'Dá um passo pro lado da seta e toca nela.',f:CF.setas},{wk:'mestre',n:'O mestre mandou',t:'Só faz o movimento se o mestre mandar!',f:CF.cruzado},{wk:'genius',n:'Genius do corpo',t:'Repete a sequência de setas com passos.',f:CF.setas}];
+const CDAYS=[{wk:'sinal',n:'Sinal verde',t:'Num pé só, toca só quando ficar verde. Na metade, troca de pé.',f:BAL[0].f},{wk:'seta',n:'Siga a seta',t:'Dá um passo pro lado da seta e toca nela.',f:CF.setas},{wk:'mestre',n:'O mestre mandou',t:'Só faz o movimento se o mestre mandar!',f:CF.cruzado},{wk:'genius',n:'Memória do corpo',t:'Repete a sequência de setas com passos.',f:CF.setas}];
 const coordDay=(wi,w)=>({w:wi,ex:{n:CDAYS[wi].n,t:CDAYS[wi].t,f:CDAYS[wi].f},wk:CDAYS[wi].wk,q:w.q,d:w.d[0],coord:true});
 /* trilha: 4 semanas, 6 dias de treino + 1 descanso ativo; sobe nº de questões e dificuldade */
 const WEEKS=[{n:'Base',q:6,d:[0,0],t:'Pegando o jeito'},{n:'Ritmo',q:8,d:[0,1],t:'Mais contas, mais tempo'},{n:'Força',q:10,d:[1,1],t:'Agora é pra valer'},{n:'Monstro',q:12,d:[1,2],t:'Modo lenda'}];
@@ -337,14 +363,38 @@ function renderHome(){
  const rows=ALLEX.flatMap(x=>[0,1,2].filter(d=>hist[x.id+d]).map(d=>`<div><span>${x.n} · ${DN[d]}</span><em>${fmt(hist[x.id+d])}</em></div>`));
  renderWks();$('hist').innerHTML=rows.length?rows.join(''):'<div class="empty">Nenhum recorde ainda. O sofá está vencendo. Por enquanto.</div>';
 }
-function show(id){['home','play','result'].forEach(s=>$(s).classList.toggle('hide',s!==id));window.scrollTo(0,0)}
+function show(id){['home','play','result'].forEach(s=>$(s).classList.toggle('hide',s!==id));window.scrollTo(0,0);keepAwake(id==='play')}
+
+/* mantém a tela acesa durante o treino; o navegador solta a trava quando o app sai da frente, então pede de novo na volta */
+let awake=false,lock=null;
+async function keepAwake(on){
+ awake=on;
+ if(!on){if(lock)lock.release().catch(()=>{});lock=null;return}
+ if(lock||!navigator.wakeLock||document.visibilityState!=='visible')return;
+ try{
+  const l=await navigator.wakeLock.request('screen');
+  if(!awake||lock){l.release().catch(()=>{});return}
+  lock=l;l.addEventListener('release',()=>{if(lock===l)lock=null});
+ }catch(e){}
+}
+document.addEventListener('visibilitychange',()=>{if(awake&&document.visibilityState==='visible')keepAwake(true)});
 
 /* som opcional */
 let ac=null;
 function beep(f=880,dur=.08){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.08;o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+dur)}catch(e){}}
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
 
+/* aviso de saúde: aparece uma vez, antes do primeiro treino; fechar sem confirmar não começa nada */
+let aposSaude=null;
+function pedeSaude(treino){if(store.get('saude',false))return false;aposSaude=treino;$('saudeOk').textContent='Entendi, bora!';$('saude').showModal();return true}
+$('saude').addEventListener('close',()=>{aposSaude=null});
+$('saudeOk').addEventListener('click',()=>{const treino=aposSaude;if(treino)store.set('saude',true);$('saude').close();if(treino)treino()});
+$('verSaude').addEventListener('click',()=>{aposSaude=null;$('saudeOk').textContent='Fechar';$('saude').showModal()});
+$('verPriv').addEventListener('click',()=>$('priv').showModal());
+$('privOk').addEventListener('click',()=>$('priv').close());
+
 function start(ex,mode,nq=10,d=diff,top=9){
+ if(pedeSaude(()=>start(ex,mode,nq,d,top)))return;
  const prev=G;if(prev)clearInterval(prev.iv);
  G={ex,mode,n:nq,d,top,counts:mode==='trail'&&canDoToday(),day:trailDone().length+1,lvl:0,err:0,ans:'',q:null,t0:0,run:false};
  $('pEx').textContent=ex.n+(mode==='trail'?` · Dia ${G.counts?G.day:'extra'}`:'');$('clock').textContent='0:00.0';$('msg').textContent='';
@@ -520,7 +570,7 @@ function finish(ok){
  $('rOk').textContent=G.lvl;$('rErr').textContent=G.err;$('rAvgL').textContent='por questão';$('rTime').style.fontSize='';
  $('rAvg').textContent=G.lvl?(ms/1000/G.lvl).toFixed(1)+'s':'—';
  $('rRec').innerHTML=ok&&rec?'<div class="rec">🏆 Novo recorde pessoal nesse nível!</div>':(!ok?`<p style="margin:0;color:var(--mute)">Chegou até a questão ${G.lvl+1}. Amanhã você passa dela.</p>`:'');
- G.share=`💪 ${ex.n} + 🧠 matemática: ${ok?(saved?`fechei o dia ${G.day} da trilha (${G.n} questões)`:`completei as ${G.n} questões`):'cheguei na questão '+(G.lvl+1)} em ${fmt(ms)} no modo ${DN[diff]} (${G.err} erro${G.err===1?'':'s'}). Duvido você bater no Neurobox!`;
+ G.share=`💪 ${ex.n} + 🧠 matemática: ${ok?(saved?`fechei o dia ${G.day} da trilha (${G.n} questões)`:`completei as ${G.n} questões`):'cheguei na questão '+(G.lvl+1)} em ${fmt(ms)} no modo ${DN[G.d]} (${G.err} erro${G.err===1?'':'s'}). Duvido você bater no Neurabox!`;
  $('copy').textContent='Copiar resultado pra zoar os amigos';
  show('result');beep(ok?1320:300,.3);
 }
@@ -550,7 +600,7 @@ const WK=[
   build(){const st=[];for(let m=0;m<10;m++){const b=m%2;st.push({type:'reps',mv:b?'burpee':'salto',n:b?R(6):R(10),until:(m+1)*60,round:m+1});st.push({type:'math',n:1,until:(m+1)*60,fill:true,pen:3,round:m+1})}return{steps:st,total:600,q:10,top:[3,5,7][diff],rounds:10}}},
  {id:'amrap',n:'AMRAP 8',tag:'AMRAP · 8 min',fg:'escalador',score:'rodadas',d:'Quantas rodadas você aguenta em 8 min: polichinelos, escaladores e 1 conta pra fechar a rodada.',
   build(){const st=[];for(let r=0;r<99;r++)st.push({type:'reps',mv:'polichinelo',n:R(15),round:r+1},{type:'reps',mv:'escalador',n:R(16),round:r+1,sub:'Conta cada perna'},{type:'math',n:1,round:r+1,end:true});return{steps:st,total:480,q:10,top:[3,6,8][diff]}}},
- {id:'hyrox',n:'HYROX em casa',tag:'For time · 8 estações',fg:'corrida',score:'tempo',d:'8 “corridas” + 8 estações adaptadas sem peso. Na transição (a Roxzone), 2 contas.',
+ {id:'hyrox',n:'Corrida Maluca em casa',tag:'For time · 8 estações',fg:'corrida',score:'tempo',d:'8 “corridas” + 8 estações adaptadas sem peso. Na transição, 2 contas.',
   build(){const S8=[['polichinelo','reps',40,'no lugar do SkiErg'],['cadeirinha','timed',40,'no lugar do Sled Push'],['prancha','timed',40,'no lugar do Sled Pull'],['burpeesalto','reps',10,'como o Burpee Broad Jump'],['escalador','reps',30,'no lugar do Remo'],['lateral','timed',40,'no lugar do Farmers Carry'],['afundo','reps',20,'como o Sandbag Lunges, sem o saco'],['salto','reps',20,'no lugar do Wall Ball']];
    const st=[];S8.forEach(([mv,t,n,sub],i)=>{st.push({type:'timed',mv:'corrida',dur:R(60),round:i+1,sub:`Corrida ${i+1} de 8`});st.push(t==='timed'?{type:'timed',mv,dur:R(n),round:i+1,sub:`Estação ${i+1}: ${sub}`}:{type:'reps',mv,n:R(n),round:i+1,sub:`Estação ${i+1}: ${sub}`});st.push({type:'math',n:2,round:i+1,roxzone:true})});
    return{steps:st,q:16,top:[5,7,9][diff],rounds:8}}}
@@ -561,7 +611,7 @@ const WK=[
   build:()=>({steps:[{type:'react',mode:'seta',n:[12,16,20][diff],twist:diff===2}],q:[12,16,20][diff],top:9})},
  {id:'mestre',cat:'c',n:'O mestre mandou',tag:'Reação · 1 a 2 min',fg:'cruzado',score:'acertos',qn:[10,14,18],cd:'Atenção ao mestre!',d:'Faz o movimento e toca em “Fiz!” só quando o mestre mandar. Se ele não mandou, fica parado e deixa o tempo passar.',
   build:()=>({steps:[{type:'react',mode:'mestre',n:[10,14,18][diff],win:[6,5,4][diff]+(audio==='tts'&&Tt?1.5:0)}],q:[10,14,18][diff],top:9})},
- {id:'genius',cat:'c',n:'Genius do corpo',tag:'Memória · até errar',fg:'setas',score:'sequencia',cd:'Marcha no lugar!',d:'Como o Genius: o app acende uma sequência de setas. Você repete dando os passos na ordem e tocando nas setas. A cada acerto, cresce um.',
+ {id:'genius',cat:'c',n:'Memória do corpo',tag:'Memória · até errar',fg:'setas',score:'sequencia',cd:'Marcha no lugar!',d:'O app acende uma sequência de setas. Você repete dando os passos na ordem e tocando nas setas. A cada acerto, cresce um.',
   build:()=>({steps:[{type:'react',mode:'genius',lives0:[3,2,1][diff],on:[700,550,420][diff],off:[260,200,150][diff],max:20}],q:20,top:9})}
 ];
 /* regras das escolhas: a resposta da conta decide o movimento */
@@ -572,7 +622,7 @@ const RULES={
 };
 /* ===== jogos de reação: resposta enquanto se mexe, sem conta ===== */
 const DIRS=['U','R','D','L'],ARW={U:'⬆',R:'➡',D:'⬇',L:'⬅'},DNM={U:'frente',R:'direita',D:'trás',L:'esquerda'},OPP={U:'D',D:'U',L:'R',R:'L'};
-const RXN={sinal:'Sinal verde',seta:'Siga a seta',mestre:'O mestre mandou',genius:'Genius do corpo'};
+const RXN={sinal:'Sinal verde',seta:'Siga a seta',mestre:'O mestre mandou',genius:'Memória do corpo'};
 const CMDS=['Mão na cabeça','Toca o joelho direito','Toca o joelho esquerdo','Levanta o braço direito','Levanta o braço esquerdo','Agacha','Dá um pulinho','Bate palma','Toca o pé direito','Toca o pé esquerdo','Mão no ombro esquerdo','Mão no ombro direito','Gira no lugar','Faz um polichinelo','Fica num pé só'];
 function reactUI(s){
  const c=$('choice');
@@ -697,7 +747,7 @@ function say(t){if(audio!=='tts'||!Tt)return;Tt.speak(t,{language:'pt-BR',rate:1
 function stepTxt(n){return n.type==='react'?RXN[n.mode]:n.type==='choice'?`${n.n} decisões`:n.type==='count'?n.label:n.type==='math'?(n.n>1?n.n+' contas':'1 conta'):n.type==='reps'?`${n.n} × ${MV[n.mv].n}`:`${MV[n.mv].n} · ${n.dur}s`}
 function nextLabel(i){const n=G.wk.steps[i+1];return n?'Depois: '+stepTxt(n):'Depois: fim! 🏁'}
 function wkStart(id,o={}){
- const def=WK.find(w=>w.id===id);if(!def)return;
+ const def=WK.find(w=>w.id===id);if(!def||pedeSaude(()=>wkStart(id,o)))return;
  const prev=G;if(prev)clearInterval(prev.iv);
  const dd=o.d!=null?o.d:diff,keep=diff;diff=dd;const b=def.build();diff=keep;
  if(o.top!=null)b.top=Math.min(b.top,o.top);
@@ -723,7 +773,7 @@ function wkEnter(i){
   s.vu=0;$('msg').textContent='';reactUI(s);RX[s.mode].start(s,el);return}
  if(s.type==='choice'){stageShow(false);$('pad').classList.add('hide');$('ans').classList.add('hide');$('choice').classList.remove('hide');$('cFig').classList.remove('hide');$('cFig').innerHTML=fig(MV[{par:'cruzado',lim:'salto',quad:'quad'}[s.rule]]);G.skipFinal=false;nextChoice();return}
  if(s.type==='count'){stageShow(false);s.cur=s.start;s.pu=0;G.skipFinal=false;G.q=null;G.qLabel=s.label;$('msg').textContent='Polichinelo sem parar e fala os números!';nextCount();return}
- if(s.type==='math'){stageShow(false);if(s.roxzone)$('msg').textContent='Roxzone: acerte 2 contas pra seguir';nextQ();return}
+ if(s.type==='math'){stageShow(false);if(s.roxzone)$('msg').textContent='Transição: acerte 2 contas pra seguir';nextQ();return}
  const m=MV[s.mv];stageShow(true);
  $('sFig').innerHTML=fig(m);$('sName').textContent=s.type==='reps'?`${s.n} × ${m.n}`:m.n;
  $('sSub').textContent=s.sub||'';$('sDone').classList.toggle('hide',s.type!=='reps');
@@ -765,18 +815,19 @@ function wkTick(el){
 function wkFinish(ok){
  if(!G.run&&ok)return;
  G.run=false;cancelAnimationFrame(tick);micStop();ttsOff();
- const w=G.wk,def=w.def,el=performance.now()-G.t0;
+ const w=G.wk,def=w.def,el=performance.now()-G.t0,coord=def.cat==='c'; /* coordenação não tem conta nem multa */
  const cs=w.steps[w.i];
  const v=def.score==='tempo'?el:def.score==='rodadas'?w.rd:def.score==='sequencia'?(w.best!=null?w.best:(cs&&cs.best)||0):w.hit,disp=wkScoreTxt(def,v,w.q);
  let rec=false,saved=false;
  if(ok&&G.counts&&canDoToday()){const t=trailDone();t.push({k:dayKey(),ms:el});store.set('trail',t);saved=true;const days=store.get('days',[]);if(!days.includes(dayKey())){days.push(dayKey());store.set('days',days.slice(-400))}}
  if(ok&&G.mode!=='trail'){const best=store.get('wkbest',{}),k=def.id+G.d,old=best[k];if(old==null||(def.score==='tempo'?v<old:v>old)){rec=true;best[k]=v;store.set('wkbest',best)}}
  $('rTitle').textContent=saved?`Dia ${G.day} concluído! ✅`:ok?(def.score==='tempo'?'Prova concluída! 🏁':'Treino concluído! 💥'):'Treino encerrado';
- $('rSub').textContent=`${def.n} · ${DN[G.d]}`+(def.score==='acertos'?' · contas certas dentro do tempo':def.score==='rodadas'?' · rodadas completas':def.score==='numeros'?' · números certos na sequência':def.score==='sequencia'?' · maior sequência que você repetiu':def.score==='pontos'?' · reações certas':'');
+ $('rSub').textContent=`${def.n} · ${DN[G.d]}`+(def.score==='acertos'?(coord?' · comandos certos':' · contas certas dentro do tempo'):def.score==='rodadas'?' · rodadas completas':def.score==='numeros'?' · números certos na sequência':def.score==='sequencia'?' · maior sequência que você repetiu':def.score==='pontos'?' · reações certas':'');
  $('rTime').textContent=disp;$('rTime').style.fontSize=def.score==='tempo'?'':'clamp(52px,16vw,84px)';
- $('rOk').textContent=w.hit;$('rErr').textContent=G.err;$('rAvg').textContent=w.pen;$('rAvgL').textContent='burpees de multa';
- $('rRec').innerHTML=(ok&&rec?'<div class="rec">🏆 Novo recorde pessoal nesse treino!</div>':'')+(w.pen?`<div class="rec" style="background:var(--red);color:#fff;margin-top:8px">😈 Multa: ${w.pen} burpees. Paga agora, sem choro!</div>`:(ok?'<p style="margin:8px 0 0;color:var(--mute)">Zero multa. Respeito. 🫡</p>':''));
- G.share=`💪🧠 ${def.n} (${DN[G.d]}): ${disp}, ${w.hit} contas certas${w.pen?`, ${w.pen} burpees de multa`:''}. Duvido você bater no Neurobox!`;
+ $('rOk').textContent=w.hit;$('rErr').textContent=G.err;$('rAvg').textContent=!coord?w.pen:w.hit+G.err?Math.round(100*w.hit/(w.hit+G.err))+'%':'—';$('rAvgL').textContent=coord?'de precisão':'burpees de multa';
+ $('rRec').innerHTML=(ok&&rec?'<div class="rec">🏆 Novo recorde pessoal nesse treino!</div>':'')+(w.pen?`<div class="rec" style="background:var(--red);color:#fff;margin-top:8px">😈 Multa: ${w.pen} burpees. Paga agora, sem choro!</div>`:(ok&&!coord?'<p style="margin:8px 0 0;color:var(--mute)">Zero multa. Respeito. 🫡</p>':''));
+ const extra=coord?`${def.score==='acertos'?' comandos certos':''}, ${G.err} erro${G.err===1?'':'s'}`:`, ${w.hit} conta${w.hit===1?'':'s'} certa${w.hit===1?'':'s'}${w.pen?`, ${w.pen} burpees de multa`:''}`;
+ G.share=`💪🧠 ${def.n} (${DN[G.d]}): ${ok?'':'parei antes do fim, '}${disp}${extra}. Duvido você bater no Neurabox!`;
  $('copy').textContent='Copiar resultado pra zoar os amigos';
  show('result');beep(ok?1320:300,.3);
 }

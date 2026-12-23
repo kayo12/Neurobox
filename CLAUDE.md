@@ -1,4 +1,6 @@
-# Neurobox — contexto do projeto
+# Neurabox — contexto do projeto
+
+(O nome certo é **Neurabox**, com A; a pasta e o repositório no GitHub ainda usam "Neurobox".)
 
 (Antes se chamava **Prancha Mental**. O prefixo `pm_` das chaves salvas vem desse nome antigo: **não renomeie**, senão quem já usa perde o progresso.)
 
@@ -10,7 +12,8 @@ Dono do projeto: João. Idioma de toda a interface e dos textos: **português do
 
 - É **um arquivo só**: `index.html` (HTML + CSS + JS, sem build, sem dependências).
 - Abrir direto no navegador funciona. Para testar no celular na mesma rede: `npx serve .` (ou `python -m http.server`) e abrir o IP do computador.
-- Única dependência externa: a fonte Archivo do Google Fonts (tem fallback pra `system-ui`).
+- Nada é carregado da internet: a fonte Archivo fica em `fonts/` (licença em `fonts/OFL.txt`; tem fallback pra `system-ui`).
+- **App Android (Capacitor, `com.neurabox.app`)**: o código do app continua sendo o `index.html` da raiz. `npm run sync` copia para `www/` (gerada, não edite) e atualiza `android/`; depois, `gradlew assembleDebug` dentro de `android/` gera o APK de teste.
 
 ## Origem e o que muda fora do Claude
 
@@ -39,23 +42,26 @@ Peças principais:
   - `math`: N contas, opcionalmente com prazo (`until`) e multa de burpees (`pen`) se não responder a tempo
   - `react`: jogos de reação de coordenação (ver `RX`)
   - `choice`/`count`: tipos antigos (par/ímpar, quadrantes, contagem ritmada). **Não estão mais em uso** na lista `WK`; o código ficou por enquanto e pode ser removido.
-- **Treinos de box (`cat` ≠ `'c'`)**: Tabata Cardio, Tabata Isométrico, EMOM 10, AMRAP 8, HYROX em casa (8 corridas + 8 estações sem peso + 2 contas na Roxzone). **Nada com carga** — decisão do dono: só isometria, cardio e contas nos intervalos.
+- **Treinos de box (`cat` ≠ `'c'`)**: Tabata Cardio, Tabata Isométrico, EMOM 10, AMRAP 8, Corrida Maluca em casa (8 corridas + 8 estações sem peso + 2 contas na transição). **Nada com carga** — decisão do dono: só isometria, cardio e contas nos intervalos.
 - **Coordenação (`cat: 'c'`, motor `RX`)**, sem conta nenhuma:
   - `sinal` — Sinal verde: num pé só, toca só no verde (go/no-go), troca de pé na metade
   - `seta` — Siga a seta: passo pra direção e toca; no Insano, seta vermelha = lado contrário
   - `mestre` — O mestre mandou: toca "Fiz!" só se o mestre mandou; se não mandou, deixa o tempo passar
-  - `genius` — Genius do corpo: repete a sequência de setas com passos; vidas por nível
+  - `genius` — Memória do corpo: repete a sequência de setas com passos; vidas por nível
 - **Voz**: `nums()`/`lastNum()` leem números falados em português ("noventa e três oitenta e seis" = 93 e 86; partes de um mesmo número se ligam por "e"). `judgeVoice()` despacha por tipo de passo.
 
 ## Dados salvos (localStorage, prefixo `pm_`)
 
-`pm_diff` (dificuldade), `pm_audio` (`off`/`tts`/`mic`), `pm_trail` (lista `{k: data, ms}` dos dias feitos), `pm_days` (datas com treino, pra sequência 🔥), `pm_best` (recordes do treino livre por exercício+nível), `pm_wkbest` (recordes dos treinos). `pm_voice` é legado (migra pra `pm_audio`).
+`pm_diff` (dificuldade), `pm_audio` (`off`/`tts`/`mic`), `pm_trail` (lista `{k: data, ms}` dos dias feitos), `pm_days` (datas com treino, pra sequência 🔥), `pm_best` (recordes do treino livre por exercício+nível), `pm_wkbest` (recordes dos treinos), `pm_saude` (aviso de saúde aceito). `pm_voice` é legado (migra pra `pm_audio`).
 Ao mudar o formato, **mantenha as chaves ou converta** — tem gente com progresso salvo.
 
 ## Decisões de produto já tomadas
 
 - Contas da trilha **acompanham a trilha** (equações só no fim). No treino livre vão do básico ao chefão.
 - Coordenação **sem cálculo** (a versão com contas ficou complicada demais e foi substituída).
+- **Sem marcas de terceiros nos nomes**: "HYROX em casa" virou "Corrida Maluca em casa" e "Genius do corpo" virou "Memória do corpo". Os ids `hyrox` e `genius` continuam no código: **não renomeie**, os recordes salvos dependem deles.
+- **Sem coleta de dados**: sem cadastro, anúncios ou rastreamento. O texto de privacidade promete isso; se mudar, atualize o texto antes.
+- **Aviso de saúde** uma vez, antes do primeiro treino (`pedeSaude`), e sempre no rodapé. Texto aprovado pelo dono.
 - Sem pesos. Contas só em isometria, cardio leve e intervalos (segurança).
 - Validação anti-roubo ainda é na honestidade. Ideia futura: câmera + detecção de pose (MediaPipe) e sensores — só funciona fora do Claude (o sandbox do artifact bloqueia câmera e sensores).
 
